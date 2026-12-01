@@ -1254,6 +1254,8 @@ class UriTest extends TestCase
         yield 'email without path but a to query string name' => ['uri' => 'mailto:?to=bob@example.com&body=hello'];
         yield 'email without path but a to query string name case insensitive' => ['uri' => 'mailto:?To=bob@example.com&body=hello'];
         yield 'complex email are also supported' => ['uri' => "mailto:%22%5C%5C%5C%22it's%5C%20ugly%5C%5C%5C%22%22@example.org"];
+        yield 'email with an internationalized domain name (RFC 6068 section 6.3)' => ['uri' => 'mailto:user@%E7%B4%8D%E8%B1%86.example.org?subject=Test&body=NATTO'];
+        yield 'email list with an internationalized domain name' => ['uri' => 'mailto:?to=a@example.com,b@%E7%B4%8D%E8%B1%86.example.org'];
     }
 
     #[DataProvider('provideInvalidMailtoUri')]

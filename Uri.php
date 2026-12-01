@@ -79,6 +79,7 @@ use function str_replace;
 use function str_starts_with;
 use function strlen;
 use function strpos;
+use function strrpos;
 use function strspn;
 use function strtolower;
 use function substr;
@@ -1025,7 +1026,19 @@ final class Uri implements Conditionable, UriInterface, Transformable
     private static function validateEmailList(string $emails): bool
     {
         foreach (explode(',', $emails) as $email) {
-            if (false === filter_var((string) Encoder::decodeAll($email), FILTER_VALIDATE_EMAIL)) {
+            $email = (string) Encoder::decodeAll($email);
+            // RFC 6068 section 2: the domain may hold UTF-8 (IDN), which FILTER_VALIDATE_EMAIL only accepts as A-labels
+            $at = strrpos($email, '@');
+            if (false !== $at && 1 === preg_match('/[\x80-\xff]/', substr($email, $at + 1))) {
+                $domain = IdnaConverter::toAscii(substr($email, $at + 1));
+                if ($domain->hasErrors()) {
+                    return false;
+                }
+
+                $email = substr($email, 0, $at + 1).$domain->domain();
+            }
+
+            if (false === filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 return false;
             }
         }

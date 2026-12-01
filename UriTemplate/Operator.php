@@ -194,14 +194,17 @@ enum Operator: string
     /**
      * Replaces an expression with the given variables.
      *
+     * Returns null when the variable is undefined, which RFC 6570 section 2.3 distinguishes from a
+     * defined empty string: an undefined variable is skipped, an empty string is expanded.
+     *
      * @throws TemplateCanNotBeExpanded if the variables is an array and a ":" modifier needs to be applied
      * @throws TemplateCanNotBeExpanded if the variables contains nested array values
      */
-    public function expand(VarSpecifier $varSpecifier, VariableBag $variables): string
+    public function expand(VarSpecifier $varSpecifier, VariableBag $variables): ?string
     {
         $value = $variables->fetch($varSpecifier->name);
-        if (null === $value) {
-            return '';
+        if (null === $value || [] === $value) {
+            return null;
         }
 
         [$expanded, $actualQuery] = $this->inject($value, $varSpecifier);

@@ -85,20 +85,17 @@ final class Expression implements IteratorAggregate
 
     public function expand(VariableBag $variables): string
     {
-        $expanded = implode(
-            $this->operator->separator(),
-            array_filter(
-                array_map(
-                    fn (VarSpecifier $varSpecifier): string => $this->operator->expand($varSpecifier, $variables),
-                    $this->varSpecifiers
-                ),
-                static fn ($value): bool => '' !== $value
-            )
+        $expanded = array_filter(
+            array_map(
+                fn (VarSpecifier $varSpecifier): ?string => $this->operator->expand($varSpecifier, $variables),
+                $this->varSpecifiers
+            ),
+            static fn (?string $value): bool => null !== $value
         );
 
-        return match ('') {
+        return match ([]) {
             $expanded => '',
-            default => $this->operator->first().$expanded,
+            default => $this->operator->first().implode($this->operator->separator(), $expanded),
         };
     }
 

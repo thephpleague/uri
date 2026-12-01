@@ -129,6 +129,13 @@ final class VariableBag implements ArrayAccess, Countable, IteratorAggregate
      */
     public function assign(string $name, BackedEnum|Stringable|string|bool|int|float|array|null $value): void
     {
+        // RFC 6570 section 2.3: a null value is undefined, which differs from a defined empty string
+        if (null === $value) {
+            unset($this->variables[$name]);
+
+            return;
+        }
+
         $this->variables[$name] = self::normalizeValue($value, $name, isNestedListAllowed: true);
     }
 

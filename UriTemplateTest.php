@@ -223,6 +223,17 @@ final class UriTemplateTest extends TestCase
                 ['X{.empty_keys*}',     'X'],
                 ['X{.empty_keys}',      'X'],
             ],
+            'defined empty and undefined values' => [
+                // RFC 6570 section 3.2.1: a string of length zero is a defined value, examples from sections 3.2.2 to 3.2.6
+                ['{x,empty}',           '1024,'],
+                ['X{.empty}',           'X.'],
+                ['{/var,empty}',        '/value/'],
+                ['X{#empty}',           'X#'],
+                ['{+empty}',            ''],
+                // a null value is undefined, like a missing variable
+                ['{?x,null}',           '?x=1024'],
+                ['{x,null}',            '1024'],
+            ],
             'extra' => [
                 // Test that missing expansions are skipped
                 ['test{&missing*}',     'test'],

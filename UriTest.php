@@ -1268,6 +1268,7 @@ class UriTest extends TestCase
     {
         yield 'path does not contain a valid email' => ['uri' => 'mailto:joe'];
         yield 'no path and no to query' => ['uri' => 'mailto:?subject=Hello'];
+        yield 'email is missing the local part' => ['uri' => 'mailto:@example.org'];
         yield 'a valid email is missing with the to parameter' => ['uri' => 'mailto:?to=Hello'];
         yield 'email query can not contains the "?" character' => ['uri' => 'mailto:joe@example.com?cc=bob@example.com?body=hello'];
     }

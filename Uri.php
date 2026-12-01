@@ -1037,8 +1037,9 @@ final class Uri implements Conditionable, UriInterface, Transformable
             }
 
             // RFC 6068 section 2: the domain may hold UTF-8 (IDN), which FILTER_VALIDATE_EMAIL only accepts as A-labels
-            if (1 === preg_match('/[\x80-\xff]/', substr($email, $at + 1))) {
-                $domain = IdnaConverter::toAscii(substr($email, $at + 1));
+            $domainPart = substr($email, $at + 1);
+            if (1 === preg_match('/[\x80-\xff]/', $domainPart)) {
+                $domain = IdnaConverter::toAscii($domainPart);
                 if ($domain->hasErrors()) {
                     return false;
                 }

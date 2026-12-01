@@ -1026,10 +1026,18 @@ final class Uri implements Conditionable, UriInterface, Transformable
     private static function validateEmailList(string $emails): bool
     {
         foreach (explode(',', $emails) as $email) {
-            $email = (string) Encoder::decodeAll($email);
-            // RFC 6068 section 2: the domain may hold UTF-8 (IDN), which FILTER_VALIDATE_EMAIL only accepts as A-labels
+            $email = Encoder::decodeAll($email);
+            if (null === $email) {
+                return false;
+            }
+
             $at = strrpos($email, '@');
-            if (false !== $at && 1 === preg_match('/[\x80-\xff]/', substr($email, $at + 1))) {
+            if (false === $at) {
+                return false;
+            }
+
+            // RFC 6068 section 2: the domain may hold UTF-8 (IDN), which FILTER_VALIDATE_EMAIL only accepts as A-labels
+            if (1 === preg_match('/[\x80-\xff]/', substr($email, $at + 1))) {
                 $domain = IdnaConverter::toAscii(substr($email, $at + 1));
                 if ($domain->hasErrors()) {
                     return false;

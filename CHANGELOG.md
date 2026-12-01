@@ -2,6 +2,25 @@
 
 All Notable changes to `League\Uri` will be documented in this file
 
+## [Next](https://github.com/thephpleague/uri/compare/7.10.0...7.10.1) - TBD
+
+### Added
+
+- None
+
+### Fixed
+
+- Accept mailto URIs with an internationalized domain name (RFC 6068) [#247](https://github.com/thephpleague/uri-src/pull/247) by [mokshupadhyay](https://github.com/mokshupadhyay)
+- Expand defined empty string variables in URI templates (RFC 6570) [#246](https://github.com/thephpleague/uri-src/pull/246) by [mokshupadhyay](https://github.com/mokshupadhyay)
+
+### Deprecated
+
+- None
+
+### Removed
+
+- None
+
 ## [7.10.1](https://github.com/thephpleague/uri/compare/7.10.0...7.10.1) - 2026-11-28
 
 ### Added

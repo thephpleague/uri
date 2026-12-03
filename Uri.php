@@ -1840,6 +1840,8 @@ final class Uri implements Conditionable, UriInterface, Transformable
                 '/' === $basePath => $basePath,
                 default => './',
             },
+            // an empty leading segment would otherwise turn the result into an absolute path
+            str_starts_with($path, '/') => "./$path",
             false === $colonPosition => $path,
             false === $slashPosition,
             $colonPosition < $slashPosition  =>  "./$path",

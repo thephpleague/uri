@@ -132,6 +132,8 @@ final class BaseUriTest extends TestCase
             'path + query + fragment' => [self::BASE_URI,       'http://a/b/c/g?y#s',    'g?y#s'],
             'empty segments'          => [self::BASE_URI,       'http://a/b/c/foo////g', 'foo////g'],
             'empty segments 1'        => [self::BASE_URI,       'http://a/b////c/foo/g', '..////c/foo/g'],
+            'empty segment after the base directory'  => [self::BASE_URI, 'http://a/b/c//g', './/g'],
+            'empty segments only after the base directory' => [self::BASE_URI, 'http://a/b/c//', './/'],
             'relative single dot 1'   => [self::BASE_URI,       '.',                     '.'],
             'relative single dot 2'   => [self::BASE_URI,       './',                    './'],
             'relative double dot 1'   => [self::BASE_URI,       '..',                    '..'],

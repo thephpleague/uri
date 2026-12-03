@@ -93,10 +93,7 @@ final class Expression implements IteratorAggregate
             static fn (?string $value): bool => null !== $value
         );
 
-        return match ([]) {
-            $expanded => '',
-            default => $this->operator->first().implode($this->operator->separator(), $expanded),
-        };
+        return [] === $expanded ? '' : $this->operator->first().implode($this->operator->separator(), $expanded);
     }
 
     /**

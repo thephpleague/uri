@@ -33,16 +33,14 @@ use const ARRAY_FILTER_USE_BOTH;
 /**
  * @internal The class exposes the internal representation of variable bags
  *
- * @phpstan-type InputValue string|bool|int|float|array<string|bool|int|float>
+ * @phpstan-type InputValue string|bool|int|float|array<string|bool|int|float>|null
  *
  * @implements ArrayAccess<string, InputValue>
  * @implements IteratorAggregate<string, InputValue>
  */
 final class VariableBag implements ArrayAccess, Countable, IteratorAggregate
 {
-    /**
-     * @var array<string,string|array<string>>
-     */
+    /** @var array<string,string|array<string>|null> */
     private array $variables = [];
 
     /**
@@ -105,7 +103,7 @@ final class VariableBag implements ArrayAccess, Countable, IteratorAggregate
      */
     public function isNotEmpty(): bool
     {
-        return [] !== $this->variables;
+        return ! $this->isEmpty();
     }
 
     public function equals(mixed $value): bool
@@ -129,17 +127,10 @@ final class VariableBag implements ArrayAccess, Countable, IteratorAggregate
      */
     public function assign(string $name, BackedEnum|Stringable|string|bool|int|float|array|null $value): void
     {
-        // RFC 6570 section 2.3: a null value is undefined, which differs from a defined empty string
-        if (null === $value) {
-            unset($this->variables[$name]);
-
-            return;
-        }
-
         $this->variables[$name] = self::normalizeValue($value, $name, isNestedListAllowed: true);
     }
 
-    /**
+    /**1
      * @param Stringable|InputValue $value
      *
      * @throws TemplateCanNotBeExpanded if the value contains nested list
@@ -148,11 +139,13 @@ final class VariableBag implements ArrayAccess, Countable, IteratorAggregate
         BackedEnum|Stringable|string|bool|int|float|array|null $value,
         string $name,
         bool $isNestedListAllowed
-    ): array|string {
+    ): array|string|null {
+
         return match (true) {
+            null === $value => null,
             !is_array($value) => (string) StringCoercionMode::Native->coerce($value),
             !$isNestedListAllowed => throw TemplateCanNotBeExpanded::dueToNestedListOfValue($name),
-            default => array_map(fn ($var) => self::normalizeValue($var, $name, isNestedListAllowed: false), $value),
+            default => array_map(fn ($var) => self::normalizeValue($var, $name, isNestedListAllowed: false), $value), /* @phpstan-ignore-line */
         };
     }
 

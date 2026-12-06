@@ -1256,8 +1256,8 @@ final class Uri implements Conditionable, UriInterface, Transformable
 
         $host = $this->host;
 
-        return match (null) {
-            $host => str_replace('/', '\\', rawurldecode($originalPath)),
+        return match ($host) {
+            null, '' => str_replace('/', '\\', rawurldecode($originalPath)),
             default => '\\\\'.$host.'\\'.str_replace('/', '\\', rawurldecode($path)),
         };
     }

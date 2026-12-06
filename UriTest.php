@@ -1064,6 +1064,10 @@ class UriTest extends TestCase
                 'expected' => '\path\.\..\relative',
                 'input' => '/path/./../relative',
             ],
+            'absolute path with an empty authority' => [
+                'expected' => '\etc\fstab',
+                'input' => 'file:///etc/fstab',
+            ],
             'absolute UNC path' => [
                 'expected' => '\\\\server\share\My Documents 100%20\foo.txt',
                 'input' => 'file://server/share/My%20Documents%20100%2520/foo.txt',

@@ -155,8 +155,8 @@ class BaseUri implements Stringable, JsonSerializable, UriAccess
 
         $host = $this->uri->getHost();
 
-        return match ($this->nullValue) {
-            $host => str_replace('/', '\\', rawurldecode($originalPath)),
+        return match ($host) {
+            null, '' => str_replace('/', '\\', rawurldecode($originalPath)),
             default => '\\\\'.$host.'\\'.str_replace('/', '\\', rawurldecode($path)),
         };
     }

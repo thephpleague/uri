@@ -433,6 +433,10 @@ class BaseUri implements Stringable, JsonSerializable, UriAccess
     final protected static function formatHost(Psr7UriInterface|UriInterface $uri): Psr7UriInterface|UriInterface
     {
         $host = $uri->getHost();
+        if ('' === $host || null === $host) {
+            return $uri;
+        }
+
         try {
             $converted = IPv4Converter::fromEnvironment()->toDecimal($host);
         } catch (MissingFeature) {
@@ -445,7 +449,6 @@ class BaseUri implements Stringable, JsonSerializable, UriAccess
 
         return match (true) {
             null !== $converted => $uri->withHost($converted),
-            '' === $host,
             $uri instanceof UriInterface => $uri,
             default => $uri->withHost((string) Uri::fromComponents(['host' => $host])->getHost()),
         };

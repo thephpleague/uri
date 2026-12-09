@@ -161,6 +161,48 @@ final class UrlPatternTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('provideInputWithATrailingDelimiter')]
+    public function it_does_not_match_an_input_with_an_extra_trailing_delimiter(UrlPattern $pattern, string $input, string $inputWithTrailingDelimiter): void
+    {
+        self::assertTrue($pattern->match($input));
+        self::assertFalse($pattern->match($inputWithTrailingDelimiter));
+        self::assertNull($pattern->extract($inputWithTrailingDelimiter));
+    }
+
+    public static function provideInputWithATrailingDelimiter(): iterable
+    {
+        yield 'path' => [
+            UrlPattern::from('https://example.com/foo/bar'),
+            'https://example.com/foo/bar',
+            'https://example.com/foo/bar/',
+        ];
+
+        yield 'path with a named group' => [
+            UrlPattern::from('https://example.com/books/:id'),
+            'https://example.com/books/123',
+            'https://example.com/books/123/',
+        ];
+
+        yield 'path ending with a slash' => [
+            UrlPattern::from('https://example.com/books/'),
+            'https://example.com/books/',
+            'https://example.com/books//',
+        ];
+
+        yield 'query' => [
+            (new UrlPatternBuilder(query: 'q=1'))->build(),
+            'https://example.com/?q=1',
+            'https://example.com/?q=1?',
+        ];
+
+        yield 'fragment' => [
+            (new UrlPatternBuilder(fragment: 'top'))->build(),
+            'https://example.com/#top',
+            'https://example.com/#top/',
+        ];
+    }
+
+    #[Test]
     #[DataProvider('provideInvalidInput')]
     public function it_throws_an_exception_on_syntax_error(string $input): void
     {

@@ -55,6 +55,6 @@ final class Component
 
     public static function fromPattern(string $pattern): self
     {
-        return new self($pattern, PathToRegexp::parse($pattern), PathToRegexp::stringToRegexp($pattern));
+        return new self($pattern, PathToRegexp::parse($pattern), PathToRegexp::stringToRegexp($pattern, options: ['strict' => true]));
     }
 }

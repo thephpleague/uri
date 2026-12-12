@@ -26,6 +26,7 @@ use TypeError;
 use function base64_encode;
 use function dirname;
 use function file_get_contents;
+use function json_encode;
 use function serialize;
 use function str_repeat;
 use function stream_context_create;
@@ -923,6 +924,56 @@ class UriTest extends TestCase
         self::assertInstanceOf(Uri::class, $restored);
         self::assertEquals($other, $restored);
         self::assertSame('https://example.com', $restored->getOrigin());
+    }
+
+    public function testUnicodeStringIsComputedFromTheHost(): void
+    {
+        $uri = Uri::new('http://xn--bcher-kva.ch/path?query#fragment');
+
+        self::assertSame('http://xn--bcher-kva.ch/path?query#fragment', $uri->toString());
+        self::assertSame('http://bücher.ch/path?query#fragment', $uri->toUnicodeString());
+        self::assertSame('http://bücher.ch/path?query#fragment', $uri->toUnicodeString());
+
+        $ascii = Uri::new('http://example.com/a?b=c');
+        self::assertSame('http://example.com/a?b=c', $ascii->toUnicodeString());
+        self::assertSame($ascii->toString(), $ascii->toUnicodeString());
+    }
+
+    public function testUnicodeStringFollowsDerivedInstances(): void
+    {
+        $uri = Uri::new('http://xn--bcher-kva.ch/path');
+        self::assertSame('http://bücher.ch/path', $uri->toUnicodeString());
+
+        self::assertSame('https://user@bücher.ch:8080/other?q#f', $uri
+            ->withScheme('https')
+            ->withUserInfo('user')
+            ->withPort(8080)
+            ->withPath('/other')
+            ->withQuery('q')
+            ->withFragment('f')
+            ->toUnicodeString());
+        self::assertSame('http://example.com/path', $uri->withHost('example.com')->toUnicodeString());
+        self::assertSame('http://bébé.be/path', Uri::new('http://example.com/path')->withHost('xn--bb-bjab.be')->toUnicodeString());
+        self::assertSame('http://bücher.ch/path', $uri->toUnicodeString());
+    }
+
+    public function testUnicodeStringAccessDoesNotAffectEqualityOrSerialization(): void
+    {
+        $uri = Uri::new('http://xn--bcher-kva.ch/path');
+        $other = Uri::new('http://xn--bcher-kva.ch/path');
+        $expectedSerialization = serialize($other);
+        $expectedJson = json_encode($other);
+
+        self::assertSame('http://bücher.ch/path', $uri->toUnicodeString());
+
+        self::assertEquals($other, $uri);
+        self::assertSame($expectedSerialization, serialize($uri));
+        self::assertSame($expectedJson, json_encode($uri));
+
+        $restored = unserialize(serialize($uri));
+        self::assertInstanceOf(Uri::class, $restored);
+        self::assertEquals($other, $restored);
+        self::assertSame('http://bücher.ch/path', $restored->toUnicodeString());
     }
 
     public function testCrossOriginCheckDoesNotRequirePriorOriginAccess(): void

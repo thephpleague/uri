@@ -191,6 +191,15 @@ final class Uri implements Conditionable, UriInterface, Transformable
      */
     private static ?WeakMap $origins = null;
 
+    /**
+     * Lazily computed Unicode string representations, kept outside the
+     * instance state so that loose comparison and serialization do not
+     * depend on call history.
+     *
+     * @var WeakMap<self, string>|null
+     */
+    private static ?WeakMap $uriUnicodeStrings = null;
+
     private readonly ?string $scheme;
     private readonly ?string $user;
     private readonly ?string $pass;
@@ -202,7 +211,6 @@ final class Uri implements Conditionable, UriInterface, Transformable
     private readonly ?string $query;
     private readonly ?string $fragment;
     private readonly string $uriAsciiString;
-    private readonly string $uriUnicodeString;
 
     private function __construct(
         ?string $scheme,
@@ -233,16 +241,6 @@ final class Uri implements Conditionable, UriInterface, Transformable
         $this->uriAsciiString = UriString::buildUri($this->scheme, $this->authority, $this->path, $this->query, $this->fragment);
         $this->assertValidRfc3986Uri();
         $this->assertValidState();
-        $host = $this->getUnicodeHost();
-        $this->uriUnicodeString = $host === $this->host
-            ? $this->uriAsciiString
-            : UriString::buildUri(
-                $this->scheme,
-                UriString::buildAuthority([...$this->toComponents(), ...['host' => $host]]),
-                $this->path,
-                $this->query,
-                $this->fragment
-            );
     }
 
     /**
@@ -1202,7 +1200,25 @@ final class Uri implements Conditionable, UriInterface, Transformable
      */
     public function toUnicodeString(): string
     {
-        return $this->uriUnicodeString;
+        self::$uriUnicodeStrings ??= new WeakMap();
+
+        return self::$uriUnicodeStrings[$this] ??= $this->buildUnicodeString();
+    }
+
+    private function buildUnicodeString(): string
+    {
+        $host = $this->getUnicodeHost();
+        if ($host === $this->host) {
+            return $this->uriAsciiString;
+        }
+
+        return UriString::buildUri(
+            $this->scheme,
+            UriString::buildAuthority([...$this->toComponents(), ...['host' => $host]]),
+            $this->path,
+            $this->query,
+            $this->fragment
+        );
     }
 
     /**

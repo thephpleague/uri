@@ -62,14 +62,7 @@ final class UrlPattern
         $components = [];
         foreach (ComponentName::cases() as $name) {
             if (!array_key_exists($name->value, $patternComponents)) {
-                if (ComponentName::Port !== $name) {
-                    $components[$name->value] = Component::fromAsterisk();
-                    continue;
-                }
-
-                $components[ComponentName::Port->value] = array_key_exists(ComponentName::Host->value, $patternComponents)
-                    ? Component::fromEmpty()
-                    : Component::fromAsterisk();
+                $components[$name->value] = Component::fromAsterisk();
                 continue;
             }
 

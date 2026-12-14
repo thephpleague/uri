@@ -275,4 +275,22 @@ final class UrlPatternTest extends TestCase
         self::assertSame('*', $pattern->query);
         self::assertSame('*', $pattern->fragment);
     }
+
+    #[Test]
+    public function it_matches_any_port_when_the_builder_has_no_port(): void
+    {
+        $pattern = (new UrlPatternBuilder())
+            ->path('/books/:id(\\d+)')
+            ->host('{*.}?example.com')
+            ->build();
+
+        self::assertSame('*', $pattern->port);
+        self::assertTrue($pattern->match('https://shop.example.com/books/123'));
+        self::assertTrue($pattern->match('https://shop.example.com:8080/books/123'));
+
+        $pattern = UrlPatternBuilder::from('https://example.com/books/:id')->build();
+
+        self::assertSame('', $pattern->port);
+        self::assertFalse($pattern->match('https://example.com:8080/books/123'));
+    }
 }

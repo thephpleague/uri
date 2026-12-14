@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace League\Uri;
 
 use League\Uri\Exceptions\SyntaxError;
+use League\Uri\UrlPattern\Component;
 use League\Uri\UrlPattern\Result;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -142,6 +143,64 @@ final class UrlPatternTest extends TestCase
 
         self::assertTrue($pattern->match('/users/42?foo=bar'));
         self::assertTrue($pattern->match('/users/42#section'));
+    }
+
+    /**
+     * @param array<string, string> $expected
+     */
+    #[Test]
+    #[DataProvider('provideGroupsWithADelimiter')]
+    public function it_uses_the_delimiter_of_the_component(UrlPattern $pattern, string $input, array $expected): void
+    {
+        $result = $pattern->extract($input);
+
+        self::assertInstanceOf(Result::class, $result);
+        self::assertSame($expected, [
+            'host' => $result->host['group'],
+            'path' => $result->path['group'],
+            'query' => $result->query['group'],
+            'fragment' => $result->fragment['group'],
+        ]);
+    }
+
+    public static function provideGroupsWithADelimiter(): iterable
+    {
+        yield 'host' => [
+            UrlPattern::from('https://:group.example.com/'),
+            'https://shop.example.com/',
+            ['host' => 'shop', 'path' => null, 'query' => null, 'fragment' => null],
+        ];
+        yield 'path' => [
+            UrlPattern::from('https://example.com/feed.:group'),
+            'https://example.com/feed.tar.gz',
+            ['host' => null, 'path' => 'tar.gz', 'query' => null, 'fragment' => null],
+        ];
+        yield 'query' => [
+            UrlPattern::from('https://example.com/login?next=:group'),
+            'https://example.com/login?next=/account/orders',
+            ['host' => null, 'path' => null, 'query' => '/account/orders', 'fragment' => null],
+        ];
+        yield 'fragment' => [
+            UrlPattern::from('https://example.com/#:group'),
+            'https://example.com/#users/1?tab=a',
+            ['host' => null, 'path' => null, 'query' => null, 'fragment' => 'users/1?tab=a'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('provideInputAcrossADelimiter')]
+    public function it_does_not_match_across_the_delimiter_of_the_component(UrlPattern $pattern, string $input): void
+    {
+        self::assertFalse($pattern->match($input));
+    }
+
+    public static function provideInputAcrossADelimiter(): iterable
+    {
+        yield 'host group' => [UrlPattern::from('https://:sub.example.com/'), 'https://a.shop.example.com/'];
+        yield 'optional host group' => [(new UrlPatternBuilder())->host('{:sub.}?example.com')->build(), 'https://a.shop.example.com/'];
+        yield 'host component instance' => [(new UrlPatternBuilder())->host(Component::fromPattern(':sub.example.com'))->build(), 'https://a.shop.example.com/'];
+        yield 'path group' => [UrlPattern::from('https://example.com/:id'), 'https://example.com/1/2'];
+        yield 'optional path group after a dot' => [UrlPattern::from('https://example.com/feed.:format?'), 'https://example.com/feed'];
     }
 
     #[Test]

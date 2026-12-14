@@ -23,4 +23,20 @@ enum ComponentName: string
     case Path = 'path';
     case Query = 'query';
     case Fragment = 'fragment';
+
+    /**
+     * The delimiter and the prefix used to compile the pattern of the component.
+     *
+     * @see https://urlpattern.spec.whatwg.org/#options-header
+     *
+     * @return array{delimiter: string, prefixes: string}
+     */
+    public function options(): array
+    {
+        return match ($this) {
+            self::Host => ['delimiter' => '.', 'prefixes' => ''],
+            self::Path => ['delimiter' => '/', 'prefixes' => '/'],
+            default => ['delimiter' => '', 'prefixes' => ''],
+        };
+    }
 }

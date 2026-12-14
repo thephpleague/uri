@@ -53,8 +53,14 @@ final class Component
         return $instance;
     }
 
-    public static function fromPattern(string $pattern): self
+    public static function fromPattern(string $pattern, ?ComponentName $name = null): self
     {
-        return new self($pattern, PathToRegexp::parse($pattern), PathToRegexp::stringToRegexp($pattern, options: ['strict' => true]));
+        $options = $name?->options() ?? [];
+
+        return new self(
+            $pattern,
+            PathToRegexp::parse($pattern, ...$options),
+            PathToRegexp::stringToRegexp($pattern, options: ['strict' => true] + $options),
+        );
     }
 }

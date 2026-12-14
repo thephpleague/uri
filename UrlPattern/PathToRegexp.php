@@ -182,7 +182,7 @@ final class PathToRegexp
     ): array {
         $tokens = self::lex($input);
 
-        $segmentWildcardRegex = '[^'.self::escapeString($delimiter).']+?';
+        $segmentWildcardRegex = self::segmentWildcardRegex($delimiter);
 
         $result = [];
         $key = 0;
@@ -406,12 +406,8 @@ final class PathToRegexp
                 $names[] = $part->name;
             }
 
-            $segmentWildcardRegex = '[^'
-                .self::escapeString($delimiter)
-                .']+?';
-
             $regexValue = match ($part->type) {
-                PartType::SegmentWildcard => $segmentWildcardRegex,
+                PartType::SegmentWildcard => self::segmentWildcardRegex($delimiter),
                 PartType::FullWildcard => '.*',
                 PartType::Regex => $part->value,
             };
@@ -525,7 +521,9 @@ final class PathToRegexp
         ?array &$names = null,
         array $options = [],
     ): string {
-        return self::partsToRegexp(self::parse($path), $names, $options);
+        $parts = self::parse($path, $options['delimiter'] ?? '/#?', $options['prefixes'] ?? './');
+
+        return self::partsToRegexp($parts, $names, $options);
     }
 
     /**
@@ -549,6 +547,11 @@ final class PathToRegexp
     private static function isIdentifierPart(string $char): bool
     {
         return 1 === preg_match('/^[\p{L}\p{N}_$]$/u', $char);
+    }
+
+    private static function segmentWildcardRegex(string $delimiter): string
+    {
+        return '' === $delimiter ? '[\s\S]+?' : '[^'.self::escapeString($delimiter).']+?';
     }
 
     private static function escapeString(string $value): string

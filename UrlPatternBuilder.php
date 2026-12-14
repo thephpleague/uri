@@ -164,27 +164,27 @@ final class UrlPatternBuilder implements Conditionable, Transformable
         if (! $hasScheme) {
             $baseScheme = (string) $this->baseUrl->getScheme();
             $components[ComponentName::Scheme->value] = '' !== $baseScheme
-                ? Component::fromPattern($baseScheme)
+                ? Component::fromPattern($baseScheme, ComponentName::Scheme)
                 : Component::fromAsterisk();
         }
 
         if (! $hasScheme && ! $hasHost) {
             $baseHost = (string) ($this->baseUrl instanceof WhatWgUrl ? $this->baseUrl->getAsciiHost() : $this->baseUrl->getHost());
             $components[ComponentName::Host->value] = '' !== $baseHost
-                ? Component::fromPattern($baseHost)
+                ? Component::fromPattern($baseHost, ComponentName::Host)
                 : Component::fromAsterisk();
         }
 
         if (! $hasPort && ! $hasScheme && ! $hasHost) {
             $basePort = $this->baseUrl->getPort();
             $components[ComponentName::Port->value] = null !== $basePort
-                ? Component::fromPattern((string) $basePort)
+                ? Component::fromPattern((string) $basePort, ComponentName::Port)
                 : Component::fromEmpty();
         }
 
         $basePath = $this->baseUrl->getPath();
         $components[ComponentName::Path->value] = match (true) {
-            !isset($components[ComponentName::Path->value]) => '' !== $basePath ? Component::fromPattern($basePath) : Component::fromAsterisk(),
+            !isset($components[ComponentName::Path->value]) => '' !== $basePath ? Component::fromPattern($basePath, ComponentName::Path) : Component::fromAsterisk(),
             default => self::resolvePathname($components[ComponentName::Path->value], $basePath),
         };
 
@@ -203,71 +203,71 @@ final class UrlPatternBuilder implements Conditionable, Transformable
             ? $pathname->pattern
             : substr($basePathname, 0, $slash + 1).$pathname->pattern;
 
-        return Component::fromPattern($pattern);
+        return Component::fromPattern($pattern, ComponentName::Path);
     }
 
-    private static function filter(Component|BackedEnum|Stringable|string|null $component): ?Component
+    private static function filter(Component|BackedEnum|Stringable|string|null $component, ComponentName $name): ?Component
     {
         return match (true) {
-            $component instanceof Component => $component,
             null === $component => null,
-            $component instanceof BackedEnum => Component::fromPattern((string) $component->value),
-            default => Component::fromPattern((string) $component),
+            $component instanceof Component => Component::fromPattern($component->pattern, $name),
+            $component instanceof BackedEnum => Component::fromPattern((string) $component->value, $name),
+            default => Component::fromPattern((string) $component, $name),
         };
     }
 
     public function scheme(Component|BackedEnum|Stringable|string|null $scheme): self
     {
-        $this->scheme = self::filter($scheme);
+        $this->scheme = self::filter($scheme, ComponentName::Scheme);
 
         return $this;
     }
 
     public function username(Component|BackedEnum|Stringable|string|null $username): self
     {
-        $this->username = self::filter($username);
+        $this->username = self::filter($username, ComponentName::Username);
 
         return $this;
     }
 
     public function password(Component|BackedEnum|Stringable|string|null $password): self
     {
-        $this->password = self::filter($password);
+        $this->password = self::filter($password, ComponentName::Password);
 
         return $this;
     }
 
     public function host(Component|BackedEnum|Stringable|string|null $host): self
     {
-        $this->host = self::filter($host);
+        $this->host = self::filter($host, ComponentName::Host);
 
         return $this;
     }
 
     public function port(Component|BackedEnum|Stringable|string|null $port): self
     {
-        $this->port = self::filter($port);
+        $this->port = self::filter($port, ComponentName::Port);
 
         return $this;
     }
 
     public function path(Component|BackedEnum|Stringable|string|null $path): self
     {
-        $this->path = self::filter($path);
+        $this->path = self::filter($path, ComponentName::Path);
 
         return $this;
     }
 
     public function query(Component|BackedEnum|Stringable|string|null $query): self
     {
-        $this->query = self::filter($query);
+        $this->query = self::filter($query, ComponentName::Query);
 
         return $this;
     }
 
     public function fragment(Component|BackedEnum|Stringable|string|null $fragment): self
     {
-        $this->fragment = self::filter($fragment);
+        $this->fragment = self::filter($fragment, ComponentName::Fragment);
 
         return $this;
     }

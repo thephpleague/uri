@@ -427,7 +427,7 @@ final class Parser
     private static function isSpecialScheme(string $regexp): bool
     {
         foreach (self::SPECIAL_SCHEMES as $scheme) {
-            if (1 === preg_match('~'.$regexp.'~', $scheme)) {
+            if (1 === preg_match(PathToRegexp::delimit($regexp), $scheme)) {
                 return true;
             }
         }

@@ -33,6 +33,8 @@ use function is_int;
 use function is_string;
 use function preg_match;
 
+use const PREG_UNMATCHED_AS_NULL;
+
 /**
  * @implements ArrayAccess<array-key, string|null>
  */
@@ -54,8 +56,8 @@ final class ComponentResult implements ArrayAccess, Countable
         MatchMode $matchMode,
     ): ?self {
         $modifier = MatchMode::CaseInsensitive === $matchMode ? 'i' : '';
-        $regexp = '~'.$component->regexp.'~'.$modifier;
-        if (1 !== preg_match($regexp, $input, $matches)) {
+        $regexp = PathToRegexp::delimit($component->regexp).$modifier;
+        if (1 !== preg_match($regexp, $input, $matches, PREG_UNMATCHED_AS_NULL)) {
             return null;
         }
 

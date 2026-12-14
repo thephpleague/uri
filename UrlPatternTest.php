@@ -37,6 +37,22 @@ final class UrlPatternTest extends TestCase
     {
         yield 'missing' => ['/book/:id?', 'http://example.com/book', null];
         yield 'present' => ['/book/:id?', 'http://example.com/book/123', '123'];
+        yield 'missing before another group' => ['/:id?/*', 'http://example.com/book', null];
+    }
+
+    #[Test]
+    #[DataProvider('provideTilde')]
+    public function it_supports_a_tilde_in_the_pattern(string $pattern, string $input, string $expected): void
+    {
+        self::assertSame($expected, UrlPattern::from($pattern, 'http://example.com')->extract($input)?->path['user']);
+    }
+
+    public static function provideTilde(): iterable
+    {
+        yield 'in the fixed part' => ['/~:user/*', 'http://example.com/~john/cv.html', 'john'];
+        yield 'escaped in the fixed part' => ['/\\~:user/*', 'http://example.com/~john/cv.html', 'john'];
+        yield 'in the regular expression' => ['/:user(~\w+)/*', 'http://example.com/~john/cv.html', '~john'];
+        yield 'escaped in the regular expression' => ['/:user(\~\w+)/*', 'http://example.com/~john/cv.html', '~john'];
     }
 
     #[Test]

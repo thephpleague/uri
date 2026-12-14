@@ -528,6 +528,14 @@ final class PathToRegexp
         return self::partsToRegexp(self::parse($path), $names, $options);
     }
 
+    /**
+     * Adds the PCRE delimiters, a tilde inside the regular expression is escaped.
+     */
+    public static function delimit(string $regexp): string
+    {
+        return '~'.preg_replace('/\\\\.(*SKIP)(*FAIL)|~/s', '\~', $regexp).'~';
+    }
+
     private static function isAscii(string $char): bool
     {
         return ord($char) <= 0x7f;

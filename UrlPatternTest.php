@@ -188,6 +188,24 @@ final class UrlPatternTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('provideGroupsInAnIpv6Host')]
+    public function it_extracts_a_group_inside_an_ipv6_host(string $pattern, string $input, string $name, string $expected): void
+    {
+        $pattern = UrlPattern::from($pattern);
+
+        self::assertTrue($pattern->match($input));
+        self::assertSame($expected, $pattern->extract($input)?->host[$name]);
+    }
+
+    public static function provideGroupsInAnIpv6Host(): iterable
+    {
+        yield 'whole address' => ['http://[:address]/', 'http://[::1]/', 'address', '::1'];
+        yield 'whole address with a port' => ['http://[:address]:8080/', 'http://[::1]:8080/', 'address', '::1'];
+        yield 'end of the address' => ['http://[2001\\:db8\\::rest]/', 'http://[2001:db8::1]/', 'rest', ':1'];
+        yield 'last hextet' => ['http://[\\:\\:ab\\::num]/', 'http://[::ab:1]/', 'num', '1'];
+    }
+
+    #[Test]
     #[DataProvider('provideInputAcrossADelimiter')]
     public function it_does_not_match_across_the_delimiter_of_the_component(UrlPattern $pattern, string $input): void
     {

@@ -70,7 +70,7 @@ final class ComponentResult implements ArrayAccess, Countable
 
             $content = $matches[$matchIndex++] ?? null;
             $data[$part->name] = ComponentName::Host === $componentName
-                ? HostRecord::from($content)->toUnicode()
+                ? HostRecord::parse($content)?->toUnicode() ?? $content
                 : Encoder::decodeAll($content);
         }
 

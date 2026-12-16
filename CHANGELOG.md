@@ -6,10 +6,15 @@ All Notable changes to `League\Uri` will be documented in this file
 
 ### Added
 
-- None
+- `UrlPattern::match()` and `UrlPattern::extract()` accept a base URL and an array of URL components as input
+- `UriScheme::whatWgSpecial()` a list of WHATWG URL special schemes
 
 ### Fixed
 
+- Fix `Uri::setOrigin()` implementation
+- `UriScheme::isSpecialScheme()` contains the `file` scheme
+- `UrlPattern` follows the WHATWG URL Pattern specification and passes the Web Platform Tests suite: pattern components are canonicalized, the pattern strings are normalized, invalid regular expressions are rejected and inputs are parsed as WHATWG URLs
+- `UrlPattern` rejects a regular expression with an escaped tilde (`\~`) or hyphen (`\-`) outside a character class, as the ECMAScript `v` flag does; escape them inside a character class (`[\~]`) or leave the tilde unescaped. Follow-up to [#264](https://github.com/thephpleague/uri-src/pull/264)
 - Accept mailto URIs with an internationalized domain name (RFC 6068) [#247](https://github.com/thephpleague/uri-src/pull/247) by [mokshupadhyay](https://github.com/mokshupadhyay)
 - Expand defined empty string variables in URI templates (RFC 6570) [#246](https://github.com/thephpleague/uri-src/pull/246) by [mokshupadhyay](https://github.com/mokshupadhyay)
 

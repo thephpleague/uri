@@ -814,6 +814,22 @@ class UriTest extends TestCase
                 'uri' => 'blob:http://localhost:3000/1f6a188e-c21b-11f0-8de9-0242ac120002',
                 'expectedOrigin' => 'http://localhost:3000',
             ],
+            'file URI with a host' => [
+                'uri' => 'file://example.com/usr/bin/test',
+                'expectedOrigin' => null,
+            ],
+            'blob with a ws uri has an opaque origin' => [
+                'uri' => 'blob:ws://example.com/1f6a188e-c21b-11f0-8de9-0242ac120002',
+                'expectedOrigin' => null,
+            ],
+            'blob with a wss uri has an opaque origin' => [
+                'uri' => 'blob:wss://example.com/1f6a188e-c21b-11f0-8de9-0242ac120002',
+                'expectedOrigin' => null,
+            ],
+            'blob with a ftp uri has an opaque origin' => [
+                'uri' => 'blob:ftp://example.com/1f6a188e-c21b-11f0-8de9-0242ac120002',
+                'expectedOrigin' => null,
+            ],
             'known host with a non special scheme' => [
                 'uri' => 'foo://localhost/path',
                 'expectedOrigin' => null,

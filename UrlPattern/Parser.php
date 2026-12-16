@@ -13,20 +13,14 @@ declare(strict_types=1);
 
 namespace League\Uri\UrlPattern;
 
-use TypeError;
-
 use function array_key_exists;
 use function count;
 use function in_array;
 use function min;
-use function preg_match;
-use function strtolower;
 use function substr;
 
 final class Parser
 {
-    private const SPECIAL_SCHEMES = ['ftp', 'file', 'http', 'https', 'ws', 'wss'];
-
     /** @var list<Token> */
     private array $tokenList = [];
 
@@ -55,12 +49,6 @@ final class Parser
     public function components(): array
     {
         return $this->components;
-    }
-
-    public function hasRegexpGroup(): bool
-    {
-        //@todo
-        return false;
     }
 
     private function parse(): array
@@ -291,13 +279,7 @@ final class Parser
 
     private function safeToken(int $index): Token
     {
-        if ($index < 0) {
-            $index = count($this->tokenList) + $index;
-        }
-
-        return $this->tokenList[
-        min($index, count($this->tokenList) - 1)
-        ];
+        return $this->tokenList[min($index, count($this->tokenList) - 1)];
     }
 
     private function isNonSpecialPatternChar(
@@ -351,6 +333,10 @@ final class Parser
             return false;
         }
 
+        if (0 === $this->tokenIndex) {
+            return true;
+        }
+
         $previousToken = $this->safeToken($this->tokenIndex - 1);
 
         return ! in_array($previousToken->type, [
@@ -388,7 +374,7 @@ final class Parser
 
     private function setComponent(State $name): void
     {
-        $this->components[$name->value] = Component::fromPattern($this->makeComponentString())->pattern;
+        $this->components[$name->value] = $this->makeComponentString();
     }
 
     private function makeComponentString(): string
@@ -410,37 +396,6 @@ final class Parser
 
     private function computeShouldTreatAsStandardUrl(): void
     {
-        $regexp = PathToRegexp::stringToRegexp(
-            $this->makeComponentString(),
-            options: [
-                'delimiter' => '',
-                'prefixes' => '',
-                'sensitive' => true,
-                'strict' => true,
-                'encodePart' => self::protocolEncodeCallback(...),
-            ],
-        );
-
-        $this->shouldTreatAsStandardUrl = self::isSpecialScheme($regexp);
-    }
-
-    private static function isSpecialScheme(string $regexp): bool
-    {
-        foreach (self::SPECIAL_SCHEMES as $scheme) {
-            if (1 === preg_match(PathToRegexp::delimit($regexp), $scheme)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static function protocolEncodeCallback(string $input): string
-    {
-        return match (true) {
-            '' === $input => '',
-            1 === preg_match('/^[-+.A-Za-z0-9]*$/', $input) => strtolower($input),
-            default => throw new TypeError("Invalid protocol '{$input}'."),
-        };
+        $this->shouldTreatAsStandardUrl = Component::fromPattern($this->makeComponentString(), ComponentName::Scheme)->matchesSpecialScheme();
     }
 }

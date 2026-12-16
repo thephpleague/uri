@@ -979,7 +979,8 @@ final class Uri implements Conditionable, UriInterface, Transformable
             return '' === $components['path']
                 && null === $components['query']
                 && null === $components['fragment']
-                && true === UriScheme::tryFrom((string) $components['scheme'])?->isWhatWgSpecial();
+                && UriScheme::File !== ($scheme = UriScheme::tryFrom((string) $components['scheme']))
+                && true === $scheme?->isWhatWgSpecial();
         } catch (UriException) {
             return false;
         }
@@ -1063,7 +1064,8 @@ final class Uri implements Conditionable, UriInterface, Transformable
     {
         try {
             if ('blob' !== $this->scheme) {
-                if (!(UriScheme::tryFrom($this->scheme ?? '')?->isWhatWgSpecial() ?? false)) {
+                $scheme = UriScheme::tryFrom($this->scheme ?? '');
+                if (UriScheme::File === $scheme || !($scheme?->isWhatWgSpecial() ?? false)) {
                     return null;
                 }
 
@@ -1098,7 +1100,7 @@ final class Uri implements Conditionable, UriInterface, Transformable
 
             $components = UriString::parse($this->path);
             $scheme = strtolower($components['scheme'] ?? '');
-            if (! (UriScheme::tryFrom($scheme)?->isWhatWgSpecial() ?? false)) {
+            if (!in_array(UriScheme::tryFrom($scheme), [UriScheme::Http, UriScheme::Https], true)) {
                 return null;
             }
 

@@ -18,8 +18,8 @@ enum State: string
     case Init = 'init';
     case Scheme = 'scheme';
     case Authority = 'authority';
-    case Username = 'user';
-    case Password = 'pass';
+    case Username = 'username';
+    case Password = 'password';
     case Host = 'host';
     case Port = 'port';
     case Path = 'path';

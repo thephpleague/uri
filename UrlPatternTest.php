@@ -53,7 +53,25 @@ final class UrlPatternTest extends TestCase
         yield 'in the fixed part' => ['/~:user/*', 'http://example.com/~john/cv.html', 'john'];
         yield 'escaped in the fixed part' => ['/\\~:user/*', 'http://example.com/~john/cv.html', 'john'];
         yield 'in the regular expression' => ['/:user(~\w+)/*', 'http://example.com/~john/cv.html', '~john'];
-        yield 'escaped in the regular expression' => ['/:user(\~\w+)/*', 'http://example.com/~john/cv.html', '~john'];
+        yield 'escaped in a character class of the regular expression' => ['/:user([\~\w]+)/*', 'http://example.com/~john/cv.html', '~john'];
+    }
+
+    /**
+     * With the ECMAScript "v" flag, a tilde or a hyphen can only be escaped inside a character class.
+     */
+    #[Test]
+    #[DataProvider('provideInvalidEscapeInTheRegularExpression')]
+    public function it_rejects_an_escape_only_valid_inside_a_character_class(string $pattern): void
+    {
+        $this->expectException(SyntaxError::class);
+
+        UrlPattern::from($pattern, 'http://example.com');
+    }
+
+    public static function provideInvalidEscapeInTheRegularExpression(): iterable
+    {
+        yield 'escaped tilde' => ['/:user(\~\w+)/*'];
+        yield 'escaped hyphen' => ['/:user(\-\w+)/*'];
     }
 
     #[Test]
@@ -134,6 +152,17 @@ final class UrlPatternTest extends TestCase
         self::assertNotNull($result);
         self::assertSame('foo', $result->host['host']);
         self::assertSame('42', $result->path['id']);
+    }
+
+    #[Test]
+    public function it_canonicalizes_a_string_input_without_a_whatwg_url_parser(): void
+    {
+        $pattern = UrlPattern::from('https://example.com/a%20b/:id');
+
+        self::assertTrue($pattern->match('HTTPS://EXAMPLE.com:443/x/../a b/42'));
+        self::assertTrue($pattern->match("  https:\\\\example.com\\a b\\42\t "));
+        self::assertFalse($pattern->match('https://example.com:8443/a b/42'));
+        self::assertFalse($pattern->match('https://exa mple.com/a b/42'));
     }
 
     #[Test]
@@ -385,5 +414,34 @@ final class UrlPatternTest extends TestCase
 
         self::assertSame('', $pattern->port);
         self::assertFalse($pattern->match('https://example.com:8080/books/123'));
+    }
+
+    #[Test]
+    #[DataProvider('providePortPatternsStartingWithTheDefaultPort')]
+    public function it_only_resets_a_port_pattern_equal_to_the_default_port(
+        string $scheme,
+        string $port,
+        string $expectedPort,
+        string $input,
+        bool $expectedMatch,
+    ): void {
+        $pattern = (new UrlPatternBuilder())
+            ->scheme($scheme)
+            ->port($port)
+            ->build();
+
+        self::assertSame($expectedPort, $pattern->port);
+        self::assertSame($expectedMatch, $pattern->match($input));
+    }
+
+    public static function providePortPatternsStartingWithTheDefaultPort(): iterable
+    {
+        yield 'default port is reset' => ['http', '80', '', 'http://example.com/', true];
+        yield 'default port with an optional group' => ['http', '80{20}?', '80{20}?', 'http://example.com:8020/', true];
+        yield 'default port with an optional group does not match the default port' => ['http', '80{20}?', '80{20}?', 'http://example.com/', false];
+        yield 'default port with a trailing space' => ['http', '80 ', '80', 'http://example.com/', false];
+        yield 'default port with a wildcard' => ['https', '443*', '443*', 'https://example.com:4430/', true];
+        yield 'default port with a wildcard does not match the default port' => ['https', '443*', '443*', 'https://example.com/', false];
+        yield 'default port of another special scheme' => ['ws', '443', '443', 'ws://example.com:443/', true];
     }
 }

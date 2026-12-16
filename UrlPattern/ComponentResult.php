@@ -69,6 +69,11 @@ final class ComponentResult implements ArrayAccess, Countable
             }
 
             $content = $matches[$matchIndex++] ?? null;
+            // ECMAScript never captures an empty iteration of an optional group.
+            if ('' === $content && Modifier::Optional === $part->modifier && '' === $part->prefix && '' === $part->suffix) {
+                $content = null;
+            }
+
             $data[$part->name] = ComponentName::Host === $componentName
                 ? HostRecord::parse($content)?->toUnicode() ?? $content
                 : Encoder::decodeAll($content);

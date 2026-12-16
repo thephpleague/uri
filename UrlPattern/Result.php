@@ -13,17 +13,12 @@ declare(strict_types=1);
 
 namespace League\Uri\UrlPattern;
 
-use BackedEnum;
-use Stringable;
-use Uri\Rfc3986\Uri as Rfc3986Uri;
-use Uri\WhatWg\Url as WhatWgUrl;
-
 final class Result
 {
     private readonly bool $hasValue;
 
     /**
-     * @param list<string> $inputs
+     * @param list<string|array<string, string|null>> $inputs
      */
     private function __construct(
         public readonly ComponentResult $scheme,
@@ -56,8 +51,9 @@ final class Result
 
     /**
      * @param array<non-empty-string, ComponentResult> $extraction
+     * @param list<string|array<string, string|null>> $inputs
      */
-    public static function tryFrom(array $extraction, Rfc3986Uri|WhatWgUrl|BackedEnum|Stringable|string $input): ?self
+    public static function tryFrom(array $extraction, array $inputs): ?self
     {
         foreach ($extraction as $name => $value) {
             if (!$value instanceof ComponentResult || null === ComponentName::tryFrom($name)) {
@@ -76,12 +72,7 @@ final class Result
             path: $extraction[ComponentName::Path->value] ?? $empty,
             query: $extraction[ComponentName::Query->value] ?? $empty,
             fragment: $extraction[ComponentName::Fragment->value] ?? $empty,
-            inputs: [match (true) {
-                $input instanceof Rfc3986Uri => $input->toString(),
-                $input instanceof WhatWgUrl => $input->toAsciiString(),
-                $input instanceof BackedEnum => (string) $input->value,
-                default => (string) $input,
-            }],
+            inputs: $inputs,
         );
     }
 }

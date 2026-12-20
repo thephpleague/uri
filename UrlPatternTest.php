@@ -19,6 +19,9 @@ use League\Uri\UrlPattern\Result;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Stringable;
+use Uri\Rfc3986\Uri as Rfc3986Uri;
+use Uri\WhatWg\Url as WhatWgUrl;
 
 final class UrlPatternTest extends TestCase
 {
@@ -280,6 +283,45 @@ final class UrlPatternTest extends TestCase
         );
 
         self::assertTrue($pattern->match('https://example.com/users/42'));
+    }
+
+    #[Test]
+    #[DataProvider('provideBaseUrlWithAnEmptyPath')]
+    public function it_uses_the_root_path_of_a_special_base_url_with_an_empty_path(Rfc3986Uri|WhatWgUrl|Stringable|string $baseUrl): void
+    {
+        $pattern = UrlPattern::from('foo/:id', $baseUrl);
+
+        self::assertSame('/foo/:id', $pattern->path);
+        self::assertTrue($pattern->match('https://example.com/foo/bar'));
+        self::assertSame('/foo/:id', (new UrlPatternBuilder(path: 'foo/:id', baseUrl: $baseUrl))->build()->path);
+        self::assertSame('/', UrlPattern::from('?q=1', $baseUrl)->path);
+    }
+
+    public static function provideBaseUrlWithAnEmptyPath(): iterable
+    {
+        foreach (['https://example.com', 'https://example.com?a=b#c'] as $url) {
+            yield 'string '.$url => [$url];
+            yield 'League URI '.$url => [Uri::new($url)];
+            yield 'PSR-7 URI '.$url => [Http::new($url)];
+            yield 'RFC 3986 URI '.$url => [new Rfc3986Uri($url)];
+            yield 'WHATWG URL '.$url => [new WhatWgUrl($url)];
+        }
+    }
+
+    #[Test]
+    #[DataProvider('provideBaseUrlWithAnUnchangedPath')]
+    public function it_keeps_the_path_of_any_other_base_url(string $baseUrl, string $expectedPath, string $expectedBasePath): void
+    {
+        foreach ([$baseUrl, Uri::new($baseUrl), Http::new($baseUrl), new Rfc3986Uri($baseUrl)] as $base) {
+            self::assertSame($expectedPath, UrlPattern::from('foo/bar', $base)->path);
+            self::assertSame($expectedBasePath, UrlPattern::from('?q=1', $base)->path);
+        }
+    }
+
+    public static function provideBaseUrlWithAnUnchangedPath(): iterable
+    {
+        yield 'special scheme with a path' => ['https://example.com/a/b', '/a/foo/bar', '/a/b'];
+        yield 'non special scheme with an empty path' => ['foo://host', 'foo/bar', ''];
     }
 
     #[Test]

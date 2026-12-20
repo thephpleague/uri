@@ -384,6 +384,11 @@ final class UrlPatternBuilder implements Conditionable, Transformable
 
         '' !== $components[ComponentName::Scheme->value] || throw new SyntaxError('The BaseUrl must represent an absolute URI.');
 
+        // The path of a special URL is never empty, but RFC 3986 and PSR-7 URI objects keep it empty.
+        if ('' === $components[ComponentName::Path->value] && Canonicalizer::isSpecialScheme($components[ComponentName::Scheme->value])) {
+            $components[ComponentName::Path->value] = '/';
+        }
+
         $this->baseUrl = $components;
 
         return $this;

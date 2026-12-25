@@ -325,6 +325,26 @@ final class UrlPatternTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('provideBaseUrlWithAnEmptyPath')]
+    public function it_uses_the_root_path_of_a_special_input_with_an_empty_path(Rfc3986Uri|WhatWgUrl|Stringable|string $input): void
+    {
+        $pattern = UrlPattern::from('https://example.com/');
+
+        self::assertTrue($pattern->match($input));
+        self::assertSame('/', $pattern->extract($input)?->path->input);
+        self::assertFalse(UrlPattern::from('https://example.com/:id?')->match($input));
+    }
+
+    #[Test]
+    public function it_keeps_the_empty_path_of_a_non_special_input(): void
+    {
+        foreach (['foo://host', Uri::new('foo://host'), Http::new('foo://host'), new Rfc3986Uri('foo://host'), new WhatWgUrl('foo://host')] as $input) {
+            self::assertSame('', UrlPattern::from('foo://host')->extract($input)?->path->input);
+            self::assertFalse(UrlPattern::from('foo://host/')->match($input));
+        }
+    }
+
+    #[Test]
     #[DataProvider('provideInputWithATrailingDelimiter')]
     public function it_does_not_match_an_input_with_an_extra_trailing_delimiter(UrlPattern $pattern, string $input, string $inputWithTrailingDelimiter): void
     {

@@ -213,6 +213,26 @@ final class ExpressionTest extends TestCase
             ],
         ];
 
+        // see https://www.rfc-editor.org/rfc/rfc6570#section-1.5
+        $reserved = ':/?#[]@!$&\'()*+,;=';
+        yield 'reserved expansion keeps all the reserved characters' => [
+            'template' => '{+reserved}',
+            'expectedUriString' => $reserved,
+            'variables' => ['reserved' => $reserved],
+        ];
+
+        yield 'fragment expansion keeps all the reserved characters' => [
+            'template' => '{#reserved}',
+            'expectedUriString' => '#'.$reserved,
+            'variables' => ['reserved' => $reserved],
+        ];
+
+        yield 'simple expansion encodes all the reserved characters' => [
+            'template' => '{reserved}',
+            'expectedUriString' => rawurlencode($reserved),
+            'variables' => ['reserved' => $reserved],
+        ];
+
         foreach ($templateAndExpansionData as $specification => $tests) {
             foreach ($tests as $offset => $test) {
                 yield $specification.' test '.$offset => [

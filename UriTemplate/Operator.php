@@ -40,7 +40,7 @@ enum Operator: string
     private const REGEXP_CHARS_INVALID = '/[\x00-\x1f\x7f]/';
     private const REGEXP_CHARS_NOT_UNRESERVED = '/[^A-Za-z0-9_\-.~]/';
     private const REGEXP_CHARS_ENCODED = ',%[A-Fa-f0-9]{2},';
-    private const REGEXP_CHARS_TO_ENCODE = '/[^A-Za-z0-9_\-.~!$&\'()*+,;=%:@\/?]+|%(?![A-Fa-f0-9]{2})/';
+    private const REGEXP_CHARS_TO_ENCODE = '/[^A-Za-z0-9_\-.~!$&\'()*+,;=%:#\[\]@\/?]+|%(?![A-Fa-f0-9]{2})/';
 
     /**
      * Expression regular expression pattern.
@@ -69,8 +69,8 @@ enum Operator: string
     {
         return match ($this) {
             self::Query,
-            self::QueryPair,
-            self::ReservedChars => '#',
+            self::QueryPair => '#',
+            self::ReservedChars,
             self::Fragment => null,
             default => '?#',
         };

@@ -283,6 +283,14 @@ final class UriTemplateTest extends TestCase
         self::assertSame('?currency=%E2%82%AC%F0%9D%84%9E', $uriTemplate->expand($variables)->toString());
     }
 
+    public function testReservedExpansionKeepsTheHostAndTheFragmentOfAUri(): void
+    {
+        $template = new UriTemplate('{+base}/path');
+
+        self::assertSame('http://[::1]:8080/path', (string) $template->expand(['base' => 'http://[::1]:8080']));
+        self::assertSame('http://example.com/#/path', (string) $template->expand(['base' => 'http://example.com/#']));
+    }
+
     public function testDisallowNestedArrayExpansion(): void
     {
         $template = 'http://example.com{?query,data*,foo*}';

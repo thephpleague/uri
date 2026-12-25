@@ -789,6 +789,18 @@ final class TemplateTest extends TestCase
             'expected' => ['value' => 'foo/bar?baz#qux'],
         ];
 
+        yield 'extracts a fragment delimiter from a reserved expression' => [
+            'template' => '{+value}',
+            'value' => 'foo/bar?baz#qux',
+            'expected' => ['value' => 'foo/bar?baz#qux'],
+        ];
+
+        yield 'extracts a reserved expression before a fragment expression' => [
+            'template' => '{+value}{#fragment}',
+            'value' => 'foo/bar?baz#qux',
+            'expected' => ['value' => 'foo/bar?baz', 'fragment' => 'qux'],
+        ];
+
         yield 'decodes percent-encoded characters from a reserved expression' => [
             'template' => '{+value}',
             'value' => 'foo%20bar/baz',

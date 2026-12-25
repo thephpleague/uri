@@ -440,8 +440,8 @@ final class Template implements Stringable
      * boundaries imposed by its operator.
      *
      * Query expressions stop at a fragment delimiter, while expressions in other
-     * components stop at either a query or fragment delimiter. Fragment expressions
-     * have no following component boundary.
+     * components stop at either a query or fragment delimiter. Reserved and fragment
+     * expressions have no following component boundary.
      *
      * @param int $offset The offset at which the expression value starts.
      *

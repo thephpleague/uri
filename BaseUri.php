@@ -352,6 +352,8 @@ class BaseUri implements Stringable, JsonSerializable, UriAccess
 
         return new static(
             match (true) {
+                // an empty path would keep the query of the base URI
+                '' === $basePath && '/' === $targetPath && $null === $uri->getQuery() && !static::componentEquals('query', $uri) => $uri->withPath('/'),
                 $targetPath !== $basePath => $uri->withPath(static::relativizePath($targetPath, $basePath)),
                 static::componentEquals('query', $uri) => $uri->withPath('')->withQuery($null),
                 $null === $uri->getQuery() => $uri->withPath(static::formatPathWithEmptyBaseQuery($targetPath)),

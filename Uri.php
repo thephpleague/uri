@@ -1799,6 +1799,8 @@ final class Uri implements Conditionable, UriInterface, Transformable
             ->withHost(null);
 
         return match (true) {
+            // an empty path would keep the query of the base URI
+            '' === $basePath && '/' === $targetPath && null !== $this->query && null === $uri->getQuery() => $uri->withPath('/'),
             $targetPath !== $basePath => $uri->withPath(self::relativizePath($targetPath, $basePath)),
             $this->query === $uri->getQuery() => $uri->withPath('')->withQuery(null),
             null === $uri->getQuery() => $uri->withPath(self::formatPathWithEmptyBaseQuery($targetPath)),

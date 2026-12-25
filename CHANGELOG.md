@@ -17,6 +17,7 @@ All Notable changes to `League\Uri` will be documented in this file
 - `UrlPattern` rejects a regular expression with an escaped tilde (`\~`) or hyphen (`\-`) outside a character class, as the ECMAScript `v` flag does; escape them inside a character class (`[\~]`) or leave the tilde unescaped. Follow-up to [#264](https://github.com/thephpleague/uri-src/pull/264)
 - Accept mailto URIs with an internationalized domain name (RFC 6068) [#247](https://github.com/thephpleague/uri-src/pull/247) by [mokshupadhyay](https://github.com/mokshupadhyay)
 - Expand defined empty string variables in URI templates (RFC 6570) [#246](https://github.com/thephpleague/uri-src/pull/246) by [mokshupadhyay](https://github.com/mokshupadhyay)
+- `Uri::relativize()` and `BaseUri::relativize()` return `/` instead of an empty reference for the root path when the base URI has a query and no path
 
 ### Deprecated
 

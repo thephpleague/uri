@@ -151,6 +151,9 @@ final class BaseUriTest extends TestCase
             'targetUri with fragment' => ['/',                  '/#h',                   '#h'],
             'same document'           => ['/',                  '/',                     ''],
             'same URI normalized'     => ['http://a',           'http://a/',             ''],
+            'base query, root path'            => ['http://a?q',  'http://a/',     '/'],
+            'base query, root path + fragment' => ['http://a?q',  'http://a/#s',   '/#s'],
+            'base query, root path + query'    => ['http://a?q',  'http://a/?y',   '?y'],
         ];
     }
 

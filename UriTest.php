@@ -600,7 +600,21 @@ class UriTest extends TestCase
             'base query, root path'            => ['http://a?q',  'http://a/',     '/'],
             'base query, root path + fragment' => ['http://a?q',  'http://a/#s',   '/#s'],
             'base query, root path + query'    => ['http://a?q',  'http://a/?y',   '?y'],
+            'base query, same path with colon' => ['http://a/b/c/d:p?q', 'http://a/b/c/d:p', './d:p'],
+            'base query, same path with colon + fragment' => ['http://a/b/c/d:p?q', 'http://a/b/c/d:p#s', './d:p#s'],
+            'base query, same single-segment path with colon' => ['http://a/d:p?q', 'http://a/d:p', './d:p'],
+            'base query, same absolute path with colon' => ['/a/b/d:p?q', '/a/b/d:p', './d:p'],
+            'base query, same path with colon in parent segment' => ['http://a/b:c/d?q', 'http://a/b:c/d', 'd'],
         ];
+    }
+
+    public function testRelativizeSamePathWithColonResolvesBackToTarget(): void
+    {
+        $base = Uri::new('http://a/b/c/d:p?q');
+        $relative = $base->relativize('http://a/b/c/d:p#s');
+
+        self::assertSame('./d:p#s', $relative->toString());
+        self::assertSame('http://a/b/c/d:p#s', $base->resolve($relative)->toString());
     }
 
     /**

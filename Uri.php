@@ -1820,7 +1820,12 @@ final class Uri implements Conditionable, UriInterface, Transformable
         }
 
         $basename = $targetSegments[$lastOffset];
-        return '' === $basename ? './' : $basename;
+
+        return match (true) {
+            '' === $basename => './',
+            str_contains($basename, ':') => './'.$basename,
+            default => $basename,
+        };
     }
 
     /**

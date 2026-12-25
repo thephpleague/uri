@@ -539,7 +539,11 @@ class BaseUri implements Stringable, JsonSerializable, UriAccess
 
         $basename = $targetSegments[$lastOffset];
 
-        return '' === $basename ? './' : $basename;
+        return match (true) {
+            '' === $basename => './',
+            str_contains($basename, ':') => './'.$basename,
+            default => $basename,
+        };
     }
 
     /**

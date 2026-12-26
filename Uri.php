@@ -1833,6 +1833,11 @@ final class Uri implements Conditionable, UriInterface, Transformable
      */
     private static function relativizePath(string $path, string $basePath): string
     {
+        if (str_starts_with($basePath, '/')) {
+            // resolution drops the last segment of the base path and then its dot segments
+            $basePath = UriString::removeDotSegments(substr($basePath, 0, (int) strrpos($basePath, '/') + 1));
+        }
+
         $baseSegments = self::getSegments($basePath);
         $targetSegments = self::getSegments($path);
         $targetBasename = array_pop($targetSegments);

@@ -1444,4 +1444,12 @@ class UriTest extends TestCase
         self::assertSame('foo:bar%25bar', $uri->getUserInfo());
         self::assertSame('foo:bar%25bar', $uri->normalize()->getUserInfo());
     }
+
+    public function test_mediatype_base64_case_insensitive(): void
+    {
+        $uri1 = Uri::new('data:text/plain;baSE64,SGVsbG8sIFdvcmxkIQ==');
+        $uri2 = Uri::new('data:text/plain;base64,SGVsbG8sIFdvcmxkIQ==');
+
+        self::assertEquals($uri1->toComponents(), $uri2->toComponents());
+    }
 }

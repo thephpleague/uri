@@ -141,7 +141,7 @@ final class Uri implements Conditionable, UriInterface, Transformable
      *
      * @var string
      */
-    private const REGEXP_BINARY = ',(;|^)base64$,';
+    private const REGEXP_BINARY = ',(;|^)base64$,i';
 
     /**
      * Windows filepath regular expression pattern.
@@ -812,6 +812,8 @@ final class Uri implements Conditionable, UriInterface, Transformable
         }
 
         self::assertValidPath($mimetype, $parameters, $data);
+
+        $parameters = preg_replace('/(?<=;|^)base64(?=;|$)/i', 'base64', $parameters);
 
         return $mimetype.';'.$parameters.','.$data;
     }

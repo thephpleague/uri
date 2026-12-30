@@ -245,7 +245,9 @@ final class ExtractionResult implements ArrayAccess, Countable
 
     public function host(int|string $name, ?string $default = null): ?string
     {
-        return HostRecord::parse($this->string($name))?->toUnicode() ?? $default;
+        $value = $this->string($name, $default);
+
+        return HostRecord::parse($value)?->toUnicode() ?? $value;
     }
 
     public function strings(int|string $name, ?string $default = null): array

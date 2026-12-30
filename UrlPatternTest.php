@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace League\Uri;
 
+use GuzzleHttp\Psr7\Uri as Psr7Uri;
 use League\Uri\Exceptions\SyntaxError;
 use League\Uri\UrlPattern\Component;
 use League\Uri\UrlPattern\Result;
@@ -22,6 +23,8 @@ use PHPUnit\Framework\TestCase;
 use Stringable;
 use Uri\Rfc3986\Uri as Rfc3986Uri;
 use Uri\WhatWg\Url as WhatWgUrl;
+
+use function str_replace;
 
 final class UrlPatternTest extends TestCase
 {
@@ -342,6 +345,46 @@ final class UrlPatternTest extends TestCase
             self::assertSame('', UrlPattern::from('foo://host')->extract($input)?->path->input);
             self::assertFalse(UrlPattern::from('foo://host/')->match($input));
         }
+    }
+
+    #[Test]
+    #[DataProvider('provideInputWithTheDefaultPort')]
+    public function it_ignores_the_default_port_of_a_special_input(string $scheme, Rfc3986Uri|WhatWgUrl|Stringable|string $input): void
+    {
+        $pattern = UrlPattern::from($scheme.'://example.com/a');
+
+        self::assertTrue($pattern->match($input));
+        self::assertSame('', $pattern->extract($input)?->port->input);
+    }
+
+    public static function provideInputWithTheDefaultPort(): iterable
+    {
+        foreach (['http' => 80, 'https' => 443, 'ws' => 80, 'wss' => 443, 'ftp' => 21] as $scheme => $port) {
+            $url = $scheme.'://example.com:'.$port.'/a';
+
+            yield $scheme.' string' => [$scheme, $url];
+            yield $scheme.' League URI' => [$scheme, Uri::new($url)];
+            yield $scheme.' PSR-7 URI' => [$scheme, new Psr7Uri($url)];
+            yield $scheme.' RFC 3986 URI' => [$scheme, new Rfc3986Uri($url)];
+            yield $scheme.' WHATWG URL' => [$scheme, new WhatWgUrl($url)];
+        }
+    }
+
+    #[Test]
+    #[DataProvider('provideInputWithAnotherPort')]
+    public function it_keeps_any_other_port_of_the_input(string $url): void
+    {
+        foreach ([new Psr7Uri($url), new Rfc3986Uri($url), new WhatWgUrl($url)] as $input) {
+            self::assertTrue(UrlPattern::from($url)->match($input));
+            self::assertFalse(UrlPattern::from(str_replace(':'.$input->getPort(), '', $url))->match($input));
+        }
+    }
+
+    public static function provideInputWithAnotherPort(): iterable
+    {
+        yield 'not a default port' => ['https://example.com:8443/a'];
+        yield 'default port of another special scheme' => ['http://example.com:443/a'];
+        yield 'default port of a non special scheme' => ['sftp://example.com:22/a'];
     }
 
     #[Test]

@@ -19,6 +19,7 @@ All Notable changes to `League\Uri` will be documented in this file
 - Expand defined empty string variables in URI templates (RFC 6570) [#246](https://github.com/thephpleague/uri-src/pull/246) by [mokshupadhyay](https://github.com/mokshupadhyay)
 - `Uri::relativize()` and `BaseUri::relativize()` return `/` instead of an empty reference for the root path when the base URI has a query and no path
 - `Uri::relativize()` and `BaseUri::relativize()` no longer count the dot segments of the base path as directories
+- `UrlPattern::match()` and `UrlPattern::extract()` ignore the default port of a special scheme when the input is a `Uri\Rfc3986\Uri` or a PSR-7 object
 
 ### Deprecated
 

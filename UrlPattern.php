@@ -259,10 +259,13 @@ final class UrlPattern
      */
     private static function urlComponents(WhatWgUrl|Rfc3986Uri|UriInterface|Psr7UriInterface $input): array
     {
+        $scheme = (string) $input->getScheme();
+        $port = (string) $input->getPort();
         $path = $input->getPath();
-        // The path of a special URL is never empty, but RFC 3986 and PSR-7 URI objects keep it empty.
-        if ('' === $path && Canonicalizer::isSpecialScheme((string) $input->getScheme())) {
-            $path = '/';
+        // A special URL has no default port and no empty path, but RFC 3986 and PSR-7 URI objects can keep them.
+        if (Canonicalizer::isSpecialScheme($scheme)) {
+            $port = (string) UriScheme::tryFrom($scheme)?->port() === $port ? '' : $port;
+            $path = '' === $path ? '/' : $path;
         }
 
         if ($input instanceof Psr7UriInterface) {
@@ -274,11 +277,11 @@ final class UrlPattern
             }
 
             return [
-                ComponentName::Scheme->value => $input->getScheme(),
+                ComponentName::Scheme->value => $scheme,
                 ComponentName::Username->value => $username,
                 ComponentName::Password->value => $password,
                 ComponentName::Host->value => $input->getHost(),
-                ComponentName::Port->value => (string) $input->getPort(),
+                ComponentName::Port->value => $port,
                 ComponentName::Path->value => $path,
                 ComponentName::Query->value => $input->getQuery(),
                 ComponentName::Fragment->value => $input->getFragment(),
@@ -286,11 +289,11 @@ final class UrlPattern
         }
 
         return [
-            ComponentName::Scheme->value => (string) $input->getScheme(),
+            ComponentName::Scheme->value => $scheme,
             ComponentName::Username->value => (string) $input->getUsername(),
             ComponentName::Password->value => (string) $input->getPassword(),
             ComponentName::Host->value => (string) ($input instanceof WhatWgUrl ? $input->getAsciiHost() : $input->getHost()),
-            ComponentName::Port->value => (string) $input->getPort(),
+            ComponentName::Port->value => $port,
             ComponentName::Path->value => $path,
             ComponentName::Query->value => (string) $input->getQuery(),
             ComponentName::Fragment->value => (string) $input->getFragment(),
